@@ -1,0 +1,6 @@
+{
+  "MaxClients": 10000,
+  "MMToken": 10,
+  "HostFetchParallelism": 3,
+  "ClientStartConcurrency": 64
+}
