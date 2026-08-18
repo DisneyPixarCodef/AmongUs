@@ -42,29 +42,53 @@ instead of typing names) and, in Sheriff mode, `/shoot <player>`.
 
 Roles are told to players by private server chat, so they appear in the first meeting.
 
+## Where to host it (free)
+
+Phones **require HTTPS** for the matchmaker (Among Us 16.0.5+), so the server needs a domain name,
+not just an IP. Both parts below are free:
+
+- **Box:** [Oracle Cloud Always Free](https://www.oracle.com/cloud/free/) (a permanently free VM,
+  card only for identity check) or Google Cloud's free `e2-micro`. Your own PC works too if you can
+  forward ports 80, 443 and 22023 on the router.
+- **Domain:** a free [DuckDNS](https://www.duckdns.org/) subdomain, e.g. `stormy-tree.duckdns.org`,
+  pointed at the box's IP. Caddy then gets a free Let's Encrypt certificate automatically.
+
+Free web hosts (Netlify, Vercel, Render free, Replit…) cannot host this — Among Us needs raw UDP,
+which they do not offer.
+
 ## Run it
 
-You need Docker and a machine your friends can reach: your own PC (LAN or with port 22023
-forwarded), or any free-tier VPS (Oracle Cloud Always Free, Google Cloud e2-micro, etc.).
-Nothing here costs money, but hosting is your choice of box — there is no public server included.
+On the box (Ubuntu/Debian), after DuckDNS points at its IP:
 
 ```bash
-./scripts/build-plugin.sh          # builds plugins/StormyTree.Server.dll (needs .NET 8 SDK)
-PUBLIC_IP=<your ip> docker compose up -d
+git clone https://github.com/DisneyPixarCodef/AmongUs.git
+cd AmongUs/StormyTreeServer
+sudo ./scripts/setup-vps.sh stormy-tree.duckdns.org
 ```
 
-Open TCP **and** UDP port 22023 in your firewall/router.
+That installs Docker + .NET 8, builds the plugin, opens ports 80/443 (TLS) and 22023/UDP (game),
+and starts Impostor behind Caddy. Manual equivalent:
+
+```bash
+./scripts/build-plugin.sh
+echo "DOMAIN=stormy-tree.duckdns.org" > .env
+docker compose up -d
+```
 
 ## Point the game at it
 
+`setup-vps.sh` prints a join link; you can regenerate it any time:
+
 ```bash
-./scripts/regioninfo.sh <your ip> "Stormy and Tree"
+./scripts/regioninfo.sh stormy-tree.duckdns.org "Stormy and Tree"
 ```
 
-Android: copy the generated `regionInfo.json` to
-`/sdcard/Android/data/com.innersloth.spacemafia/files/regionInfo.json`
-(file manager or `adb push`). Restart Among Us → Online → the region picker now shows
-"Stormy and Tree". Windows: `%USERPROFILE%\AppData\LocalLow\Innersloth\Among Us\regionInfo.json`.
+**Phone:** open the printed `amongus://init?...` link on the phone — Among Us adds the region
+itself, no files to copy. Then Online → region picker (bottom right) → "Stormy and Tree".
+
+**PC:** copy the generated `regionInfo.json` to
+`%USERPROFILE%\AppData\LocalLow\Innersloth\Among Us\regionInfo.json`.
+(Android fallback if the link fails: `/sdcard/Android/data/com.innersloth.spacemafia/files/regionInfo.json`.)
 
 ## Notes / limits
 
