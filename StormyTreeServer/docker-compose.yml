@@ -1,0 +1,38 @@
+services:
+  impostor:
+    image: aeonlucid/impostor:nightly
+    restart: unless-stopped
+    ports:
+      # Game traffic. UDP only - the HTTP matchmaker is served through Caddy over HTTPS.
+      - "22023:22023/udp"
+    environment:
+      # Your domain (e.g. stormy-tree.duckdns.org). Set it in .env.
+      IMPOSTOR_Server__PublicIp: "${DOMAIN:?set DOMAIN in .env}"
+      IMPOSTOR_Server__PublicPort: "22023"
+      IMPOSTOR_Server__ListenIp: "0.0.0.0"
+      IMPOSTOR_Server__ListenPort: "22023"
+      IMPOSTOR_HttpServer__ListenIp: "0.0.0.0"
+      IMPOSTOR_HttpServer__ListenPort: "22023"
+      IMPOSTOR_ServerRedirector__Enabled: "false"
+      IMPOSTOR_AntiCheat__Enabled: "true"
+    volumes:
+      - ./plugins:/app/plugins
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: "${DOMAIN:?set DOMAIN in .env}"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - impostor
+
+volumes:
+  caddy_data:
+  caddy_config:

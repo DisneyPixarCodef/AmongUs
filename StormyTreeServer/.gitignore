@@ -1,0 +1,6 @@
+bin/
+obj/
+build/
+plugins/
+libraries/
+regionInfo.json
