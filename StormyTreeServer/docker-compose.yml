@@ -1,0 +1,19 @@
+services:
+  impostor:
+    image: aeonlucid/impostor:nightly
+    restart: unless-stopped
+    ports:
+      - "22023:22023/tcp"
+      - "22023:22023/udp"
+    environment:
+      # Public IP or hostname your friends connect to. Use your LAN IP (192.168.x.x)
+      # for local play, or the VPS public IP when hosting online.
+      IMPOSTOR_Server__PublicIp: "${PUBLIC_IP:-127.0.0.1}"
+      IMPOSTOR_Server__ListenIp: "0.0.0.0"
+      IMPOSTOR_Server__ListenPort: "22023"
+      IMPOSTOR_ServerRedirector__Enabled: "false"
+      IMPOSTOR_AntiCheat__Enabled: "true"
+      IMPOSTOR_Debug__GameRecorderEnabled: "false"
+    volumes:
+      - ./plugins:/app/plugins
+      - ./libraries:/app/libraries
